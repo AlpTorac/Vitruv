@@ -4,8 +4,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import org.eclipse.emf.ecore.EObject;
 import tools.vitruv.framework.views.ModifiableViewSelection;
@@ -15,7 +15,7 @@ import tools.vitruv.framework.views.ModifiableViewSelection;
  * and deselect elements.
  */
 public abstract class AbstractViewSelection implements ModifiableViewSelection {
-  final Map<EObject, Boolean> elementsSelection = new HashMap<>();
+  final Map<EObject, Boolean> elementsSelection = new LinkedHashMap<>();
 
   /**
    * Creates a new view selection with the given selectable elements.
@@ -62,7 +62,9 @@ public abstract class AbstractViewSelection implements ModifiableViewSelection {
 
   @Override
   public Collection<EObject> getSelectableElements() {
-    return Collections.unmodifiableSet(elementsSelection.keySet());
+    var elements = new LinkedHashSet<EObject>();
+    elements.addAll(elementsSelection.keySet());
+    return elements;
   }
 
   @Override
