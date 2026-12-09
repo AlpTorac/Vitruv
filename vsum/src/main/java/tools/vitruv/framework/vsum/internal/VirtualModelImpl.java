@@ -88,7 +88,8 @@ public class VirtualModelImpl implements InternalVirtualModel, ChangePropagation
     return resourceRepository.getUuidResolver();
   }
 
-  private synchronized void save() {
+  @Override
+  public synchronized void save() {
     resourceRepository.saveOrDeleteModels();
   }
 

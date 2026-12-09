@@ -29,4 +29,7 @@ public interface InternalVirtualModel extends VirtualModel, ChangeableViewSource
 
   /** Loads the existing models of the virtual model. */
   public void loadExistingModels();
+
+  /** Saves or deletes models in the repository based on their state. */
+  public void save();
 }
