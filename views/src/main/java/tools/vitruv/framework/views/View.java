@@ -151,4 +151,6 @@ public interface View extends AutoCloseable {
   default CommittableView withChangeDerivingTrait() {
     return withChangeDerivingTrait(new DefaultStateBasedChangeResolutionStrategy());
   }
+
+  IChangeAcceptingView withChangeAcceptingTrait();
 }

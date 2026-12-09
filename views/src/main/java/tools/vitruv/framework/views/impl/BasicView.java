@@ -184,6 +184,12 @@ class BasicView implements ModifiableView, ChangePropagationListener {
     return new ChangeDerivingView(this, changeResolutionStrategy);
   }
 
+  @Override
+  public ChangeAcceptingView withChangeAcceptingTrait() {
+    checkNotClosed();
+    return new ChangeAcceptingView(this);
+  }
+
   public ViewSelection getSelection() {
     return selection;
   }

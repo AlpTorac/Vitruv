@@ -13,6 +13,7 @@ import tools.vitruv.change.composite.description.VitruviusChangeResolverFactory;
 import tools.vitruv.change.composite.recording.ChangeRecorder;
 import tools.vitruv.framework.views.ChangeableViewSource;
 import tools.vitruv.framework.views.CommittableView;
+import tools.vitruv.framework.views.IChangeAcceptingView;
 import tools.vitruv.framework.views.ViewSelection;
 import tools.vitruv.framework.views.ViewSelector;
 import tools.vitruv.framework.views.ViewType;
@@ -96,6 +97,11 @@ public class ChangeRecordingView implements ModifiableView, CommittableView {
     ChangeDerivingView newView = view.withChangeDerivingTrait(changeResolutionStrategy);
     changeRecorder.close();
     return newView;
+  }
+
+  @Override
+  public IChangeAcceptingView withChangeAcceptingTrait() {
+    return view.withChangeAcceptingTrait();
   }
 
   // Delegation methods from BasicView
