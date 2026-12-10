@@ -39,12 +39,13 @@ import tools.vitruv.framework.vsum.internal.messages.InfoMessages;
 class ResourceRepositoryImpl implements ModelRepository {
   private static final Logger LOGGER = LogManager.getLogger(ResourceRepositoryImpl.class);
 
-  private final ResourceSet modelsResourceSet;
+  private final ResourceSet modelsResourceSet = withGlobalFactories(new ResourceSetImpl());
   private final Map<URI, ModelInstance> modelInstances = new HashMap<>();
   private final PersistableCorrespondenceModel correspondenceModel;
-  private UuidResolver uuidResolver;
-  private final ChangeRecorder changeRecorder;
-  private final VitruviusChangeResolver<Uuid> changeResolver;
+  private UuidResolver uuidResolver = UuidResolver.create(modelsResourceSet);
+  private final ChangeRecorder changeRecorder = new ChangeRecorder(modelsResourceSet);
+  private final VitruviusChangeResolver<Uuid> changeResolver =
+      VitruviusChangeResolverFactory.forUuids(uuidResolver);
 
   private final VsumFileSystemLayout fileSystemLayout;
 
@@ -55,21 +56,11 @@ class ResourceRepositoryImpl implements ModelRepository {
     this.fileSystemLayout = fileSystemLayout;
     this.correspondenceModel =
         createPersistableCorrespondenceModel(fileSystemLayout.getCorrespondencesURI());
-
-    var innerResSet = withGlobalFactories(new ResourceSetImpl());
-    var cmpResSet = (CompositeResourceSetImpl) withGlobalFactories(new CompositeResourceSetImpl());
-    cmpResSet.getReferencedResourceSets().add(innerResSet);
-    modelsResourceSet = cmpResSet;
-
     modelsResourceSet
         .eAdapters()
         .add(
             new ResourceRegistrationAdapter(
                 resource -> getCreateOrLoadModelUnlessLoading(resource.getURI())));
-
-    uuidResolver = UuidResolver.create(modelsResourceSet);
-    changeRecorder = new ChangeRecorder(modelsResourceSet);
-    changeResolver = VitruviusChangeResolverFactory.forUuids(uuidResolver);
   }
 
   @Override
