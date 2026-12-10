@@ -39,7 +39,7 @@ import tools.vitruv.framework.vsum.internal.messages.InfoMessages;
 class ResourceRepositoryImpl implements ModelRepository {
   private static final Logger LOGGER = LogManager.getLogger(ResourceRepositoryImpl.class);
 
-  private final ResourceSet modelsResourceSet;
+  private final CompositeResourceSet modelsResourceSet;
   private final Map<URI, ModelInstance> modelInstances = new HashMap<>();
   private final PersistableCorrespondenceModel correspondenceModel;
   private UuidResolver uuidResolver;
@@ -61,10 +61,7 @@ class ResourceRepositoryImpl implements ModelRepository {
     cmpResSet.getReferencedResourceSets().add(innerResSet);
     modelsResourceSet = cmpResSet;
 
-    modelsResourceSet
-        .eAdapters()
-        .add(
-            new ResourceRegistrationAdapter(
+    modelsResourceSet.addAdaptersToAllResourceSets(() -> new ResourceRegistrationAdapter(
                 resource -> getCreateOrLoadModelUnlessLoading(resource.getURI())));
 
     uuidResolver = UuidResolver.create(modelsResourceSet);
