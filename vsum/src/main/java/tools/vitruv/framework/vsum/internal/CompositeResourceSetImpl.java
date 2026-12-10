@@ -134,7 +134,7 @@ public class CompositeResourceSetImpl extends ResourceSetImpl {
     }
 
     private Resource load(Resource resource, boolean loadOnDemand) {
-        if (!loadOnDemand)
+        if (loadOnDemand)
             try {
                 resource.load(resource.getResourceSet().getLoadOptions());
             } catch (IOException e) {
