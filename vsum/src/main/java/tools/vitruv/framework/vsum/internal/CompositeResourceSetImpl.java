@@ -5,9 +5,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
+import org.eclipse.emf.common.notify.Adapter;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.NotificationChain;
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
@@ -44,12 +47,13 @@ import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 
 /**
  * Derived from org.eclipse.xtext.resource.ResourceSetReferencingResourceSetImpl
- * and org.eclipse.xtext.resource.XtextResourceSet, source: org.eclipse.xtext-2.43.0.jar
+ * and org.eclipse.xtext.resource.XtextResourceSet, source:
+ * org.eclipse.xtext-2.43.0.jar
  */
-public class CompositeResourceSetImpl extends ResourceSetImpl {
+public class CompositeResourceSetImpl extends ResourceSetImpl implements CompositeResourceSet {
     private final List<ResourceSet> referencedResourceSets = new ArrayList<ResourceSet>();
 
-    protected Map<URI, URI> normalizationMap = new HashMap<URI, URI>();
+    private Map<URI, URI> normalizationMap = new HashMap<URI, URI>();
 
     private UriChangeListener uriChangeListener = new UriChangeListener();
 
@@ -58,12 +62,35 @@ public class CompositeResourceSetImpl extends ResourceSetImpl {
         resources = createResourceList();
     }
 
+    @Override
     public Map<URI, URI> getNormalizationMap() {
         return Collections.unmodifiableMap(normalizationMap);
     }
 
+    @Override
     public List<ResourceSet> getReferencedResourceSets() {
         return referencedResourceSets;
+    }
+
+    @Override
+    public Map<ResourceSet, Adapter> addAdaptersToAllResourceSets(Function<ResourceSet, Adapter> adapterGenFunc) {
+        var resSetToAdapterMap = new LinkedHashMap<ResourceSet, Adapter>();
+
+        var thisAdapter = adapterGenFunc.apply(this);
+        if (thisAdapter != null) {
+            this.eAdapters().add(thisAdapter);
+            resSetToAdapterMap.put(this, thisAdapter);
+        }
+
+        getReferencedResourceSets().forEach(rs -> {
+            var resAdapter = adapterGenFunc.apply(rs);
+            if (resAdapter != null) {
+                rs.eAdapters().add(resAdapter);
+                resSetToAdapterMap.put(rs, resAdapter);
+            }
+        });
+
+        return resSetToAdapterMap;
     }
 
     @Override
@@ -124,7 +151,8 @@ public class CompositeResourceSetImpl extends ResourceSetImpl {
         return null;
     }
 
-    private Resource findResourceInResourceSet(URI uri, ResourceSet set) {
+    @Override
+    public Resource findResourceInResourceSet(URI uri, ResourceSet set) {
         EList<Resource> resources = set.getResources();
         for (Resource resource : resources) {
             if (resource.getURI().equals(uri))
@@ -144,6 +172,8 @@ public class CompositeResourceSetImpl extends ResourceSetImpl {
     }
 
     protected class UriChangeListener extends AdapterImpl {
+        public UriChangeListener() {}
+
         @Override
         public void notifyChanged(Notification notification) {
             final Map<URI, Resource> map = getURIResourceMap();
@@ -157,7 +187,7 @@ public class CompositeResourceSetImpl extends ResourceSetImpl {
         }
     }
 
-    void updateURI(Resource resource, URI old, final Map<URI, Resource> uriResourceMap) {
+    protected void updateURI(Resource resource, URI old, final Map<URI, Resource> uriResourceMap) {
         uriResourceMap.remove(old);
         URI oldNormalized = normalizationMap.remove(old);
         if (old != null && !old.equals(oldNormalized)) {
@@ -198,6 +228,8 @@ public class CompositeResourceSetImpl extends ResourceSetImpl {
      * adds the added resource to the {@link ResourceSetImpl#getURIResourceMap()}.
      */
     protected class ResourcesList extends ResourceSetImpl.ResourcesEList<Resource> {
+        public ResourcesList() {}
+
         @Override
         protected NotificationChain inverseAdd(Resource resource, NotificationChain notifications) {
             NotificationChain chain = super.inverseAdd(resource, notifications);
@@ -236,14 +268,6 @@ public class CompositeResourceSetImpl extends ResourceSetImpl {
 
     protected ResourcesList createResourceList() {
         return new ResourcesList();
-    }
-
-    public void addLoadOption(Object key, Object value) {
-        getLoadOptions().put(key, value);
-    }
-
-    public void removeLoadOption(Object key) {
-        getLoadOptions().remove(key);
     }
 
     @Override
