@@ -224,4 +224,15 @@ public class VirtualModelImpl implements InternalVirtualModel, ChangePropagation
   public void setChangePropagationMode(ChangePropagationMode changePropagationMode) {
     this.changePropagationMode = changePropagationMode;
   }
+
+  /**
+   * Provides the ModelRepository used in this VSUM to the composite VSUM implementations.
+   * It is required to supply the ChangePropagator responsible for change propagation
+   * with what it needs to do so.
+   * 
+   * TODO: Adjust the visibility modifier once CompositeVsumImpl is here
+   */
+  public ModelRepository getModelRepository() {
+    return this.resourceRepository;
+  }
 }
