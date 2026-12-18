@@ -124,8 +124,8 @@ public abstract class StateChangePropagationTest {
         VitruviusChangeResolverFactory.forHierarchicalIds(checkpoint.getResourceSet())
             .resolveAndApply(unresolvedStateBasedChange);
     String message = getTextualRepresentation(stateBasedChange, deltaBasedChange);
-    var stateBasedChangedObjects = stateBasedChange.getAffectedAndReferencedEObjects();
-    var deltaBasedChangedObjects = deltaBasedChange.getAffectedAndReferencedEObjects();
+    var stateBasedChangedObjects = stateBasedChange.getAffectedAndReferencedElements();
+    var deltaBasedChangedObjects = deltaBasedChange.getAffectedAndReferencedElements();
     assertEquals(
         stateBasedChangedObjects.size(),
         deltaBasedChangedObjects.size(),
