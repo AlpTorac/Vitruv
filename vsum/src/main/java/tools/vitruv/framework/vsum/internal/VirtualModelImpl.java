@@ -124,14 +124,14 @@ public class VirtualModelImpl implements InternalVirtualModel, ChangePropagation
     return result;
   }
 
-  private void startChangePropagation(VitruviusChange<Uuid> change) {
+  protected void startChangePropagation(VitruviusChange<Uuid> change) {
     if (LOGGER.isDebugEnabled()) {
       LOGGER.debug(InfoMessages.DEBUG_STARTED_SYNC, change);
     }
     changePropagationListeners.stream().forEach(it -> it.startedChangePropagation(change));
   }
 
-  private void finishChangePropagation(
+  protected void finishChangePropagation(
       VitruviusChange<Uuid> inputChange, Iterable<PropagatedChange> generatedChanges) {
     changePropagationListeners.stream()
         .forEach(it -> it.finishedChangePropagation(generatedChanges));
@@ -234,5 +234,33 @@ public class VirtualModelImpl implements InternalVirtualModel, ChangePropagation
    */
   public ModelRepository getModelRepository() {
     return this.resourceRepository;
+  }
+
+  /**
+   *TODO: Adjust the visibility modifier once CompositeVsumImpl is here
+   */
+  public List<ChangePropagationObserver> getChangePropagationObservers() {
+    return changePropagationObservers;
+  }
+
+  /**
+   *TODO: Adjust the visibility modifier once CompositeVsumImpl is here
+   */
+  public ChangePropagationSpecificationProvider getChangePropagationSpecificationProvider() {
+    return changePropagationSpecificationProvider;
+  }
+
+  /**
+   *TODO: Adjust the visibility modifier once CompositeVsumImpl is here
+   */
+  public InternalUserInteractor getUserInteractor() {
+    return userInteractor;
+  }
+
+  /**
+   *TODO: Adjust the visibility modifier once CompositeVsumImpl is here
+   */
+  public ChangePropagationMode getChangePropagationMode() {
+    return changePropagationMode;
   }
 }
