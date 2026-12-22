@@ -97,7 +97,7 @@ class ResourceRepositoryImpl implements ModelRepository {
       return;
     }
     modelUris.forEach(uri -> loadOrCreateResource(modelsResourceSet, uri));
-    uuidResolver.loadFromUri(fileSystemLayout.getUuidsURI());
+    getUuidResolver().loadFromUri(fileSystemLayout.getUuidsURI());
     modelUris.forEach(this::createOrLoadModel);
   }
 
@@ -115,6 +115,10 @@ class ResourceRepositoryImpl implements ModelRepository {
   @Override
   public UuidResolver getUuidResolver() {
     return uuidResolver;
+  }
+
+  public VitruviusChangeResolver<Uuid> getChangeResolver() {
+    return changeResolver;
   }
 
   private ModelInstance getCreateOrLoadModelUnlessLoading(URI modelUri) {
@@ -179,7 +183,7 @@ class ResourceRepositoryImpl implements ModelRepository {
     correspondenceModel.save();
     try {
       writeModelsFile();
-      uuidResolver.storeAtUri(fileSystemLayout.getUuidsURI());
+      getUuidResolver().storeAtUri(fileSystemLayout.getUuidsURI());
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
@@ -195,13 +199,13 @@ class ResourceRepositoryImpl implements ModelRepository {
     isRecording = false;
     changeRecorder.endRecording();
     TransactionalChange<EObject> change = changeRecorder.getChange();
-    changeResolver.assignIds(change);
+    getChangeResolver().assignIds(change);
     return change.containsConcreteChange() ? List.of(change) : List.of();
   }
 
   @Override
   public VitruviusChange<EObject> applyChange(VitruviusChange<Uuid> change) {
-    return changeResolver.resolveAndApply(change);
+    return getChangeResolver().resolveAndApply(change);
   }
 
   @Override

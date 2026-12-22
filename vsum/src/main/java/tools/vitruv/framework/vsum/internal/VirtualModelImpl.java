@@ -61,7 +61,7 @@ public class VirtualModelImpl implements InternalVirtualModel, ChangePropagation
       ChangePropagationSpecificationProvider changePropagationSpecificationProvider) {
     this.fileSystemLayout = fileSystemLayout;
     this.viewTypeRepository = viewTypeRepository;
-    resourceRepository = new ResourceRepositoryImpl(fileSystemLayout);
+    resourceRepository = new ContextAwareResourceRepository(fileSystemLayout);
 
     this.changePropagationSpecificationProvider = changePropagationSpecificationProvider;
     this.userInteractor = userInteractor;
@@ -232,8 +232,8 @@ public class VirtualModelImpl implements InternalVirtualModel, ChangePropagation
    * 
    * TODO: Adjust the visibility modifier once CompositeVsumImpl is here
    */
-  public ModelRepository getModelRepository() {
-    return this.resourceRepository;
+  public ContextAwareResourceRepository getModelRepository() {
+    return (ContextAwareResourceRepository) this.resourceRepository;
   }
 
   /**
